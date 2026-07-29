@@ -1,0 +1,37 @@
+name: Cycling Data Sync (Full)
+
+on:
+  schedule:
+    # Every Monday at 8 AM UTC (adjust timezone as needed)
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        pip install --upgrade pip
+        pip install requests google-auth-oauthlib google-auth-httplib2 google-api-python-client python-dateutil garminconnect
+    
+    - name: Run sync script
+      env:
+        MACROFACTOR_EMAIL: ${{ secrets.MACROFACTOR_EMAIL }}
+        MACROFACTOR_PASSWORD: ${{ secrets.MACROFACTOR_PASSWORD }}
+        XERT_EMAIL: ${{ secrets.XERT_EMAIL }}
+        XERT_PASSWORD: ${{ secrets.XERT_PASSWORD }}
+        GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+        GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        STRAVA_ACCESS_TOKEN: ${{ secrets.STRAVA_ACCESS_TOKEN }}
+        GOOGLE_SHEETS_ID: ${{ secrets.GOOGLE_SHEETS_ID }}
+        GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+      run: python sync_cycling_data_full.py
